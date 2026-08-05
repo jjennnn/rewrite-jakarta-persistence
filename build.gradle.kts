@@ -1,6 +1,6 @@
 plugins {
-    id("org.openrewrite.build.recipe-library-base") version "latest.release"
-    id("org.openrewrite.build.recipe-repositories") version "latest.release"
+    id("org.openrewrite.build.recipe-library-base") version "2.23.1"
+    id("org.openrewrite.build.recipe-repositories") version "2.23.1"
 }
 
 group = "org.hibernate.orm"
@@ -11,7 +11,7 @@ recipeDependencies {
 }
 
 dependencies {
-    implementation(platform("org.openrewrite.recipe:rewrite-recipe-bom:latest.release"))
+    implementation(platform("org.openrewrite.recipe:rewrite-recipe-bom:3.37.0"))
 
     implementation("org.openrewrite:rewrite-java")
     implementation("org.openrewrite:rewrite-xml")

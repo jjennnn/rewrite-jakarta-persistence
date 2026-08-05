@@ -1,27 +1,8 @@
-<p align="center">
-  <a href="https://docs.openrewrite.org">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/openrewrite/rewrite/raw/main/doc/logo-oss-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="https://github.com/openrewrite/rewrite/raw/main/doc/logo-oss-light.svg">
-      <img alt="OpenRewrite Logo" src="https://github.com/openrewrite/rewrite/raw/main/doc/logo-oss-light.svg" width='600px'>
-    </picture>
-  </a>
-</p>
+# rewrite-jakarta-persistence
 
-<div align="center">
-  <h1>rewrite-jakarta-persistence</h1>
-</div>
-
-<div align="center">
+Automated migration recipes for upgrading from Jakarta Persistence 3.2 to JPA 4.0, built with [OpenRewrite](https://docs.openrewrite.org).
 
 [![ci](https://github.com/jjennnn/rewrite-jakarta-persistence/actions/workflows/ci.yml/badge.svg)](https://github.com/jjennnn/rewrite-jakarta-persistence/actions/workflows/ci.yml)
-[![Contributing Guide](https://img.shields.io/badge/Contributing-Guide-informational)](https://github.com/openrewrite/.github/blob/main/CONTRIBUTING.md)
-
-</div>
-
-## What is this?
-
-This project implements an [OpenRewrite](https://github.com/openrewrite/rewrite) module with recipes for migrating from Jakarta Persistence 3.2 to JPA 4.0 (Jakarta EE 12).
 
 ## Recipes
 
@@ -32,7 +13,9 @@ This project implements an [OpenRewrite](https://github.com/openrewrite/rewrite)
 | `org.hibernate.openrewrite.UpdatePersistenceXmlVersion` | Updates `persistence.xml` version and schema from 3.x to 4.0 |
 | `org.hibernate.openrewrite.MigrateEntityManagerGetDelegate` | Replaces `em.getDelegate()` with `em.unwrap(Object.class)` |
 
-## How to use?
+## How to use
+
+Add the OpenRewrite plugin and this library as a dependency to your project, then activate the recipe.
 
 ### Gradle
 
@@ -84,10 +67,6 @@ mvn rewrite:run
 
 - **Dynamic query strings** — if the `query` attribute of `@NamedQuery` is a constant reference rather than an inline string literal, the recipe cannot inspect the query text and will leave the annotation unchanged.
 - **`unwrap` return type** — `em.unwrap(Object.class)` preserves the untyped `Object` return of `getDelegate()`. If you need a provider-specific type (e.g. `Session`), update the argument manually after migration.
-
-## Contributing
-
-We appreciate all types of contributions. See the [contributing guide](https://github.com/openrewrite/.github/blob/main/CONTRIBUTING.md) for detailed instructions on how to get started.
 
 ## License
 
