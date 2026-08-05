@@ -11,9 +11,6 @@ import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
 
-/**
- * Tests for MigrateEntityManagerGetDelegate recipe.
- */
 class MigrateEntityManagerGetDelegateTest implements RewriteTest {
 
     @Override
@@ -25,10 +22,6 @@ class MigrateEntityManagerGetDelegateTest implements RewriteTest {
                         .classpath("jakarta.persistence-api"));
     }
 
-    /**
-     * Case 1 — Simple assignment: getDelegate() result stored in a variable.
-     * Canonical example for generated recipe docs.
-     */
     @DocumentExample
     @Test
     void getdelegateInAssignmentReplacedWithUnwrap() {
@@ -57,9 +50,6 @@ class MigrateEntityManagerGetDelegateTest implements RewriteTest {
         );
     }
 
-    /**
-     * Case 2 — Result is cast before use.
-     */
     @Test
     void getdelegateWithCastReplacedWithUnwrap() {
         rewriteRun(
@@ -87,9 +77,6 @@ class MigrateEntityManagerGetDelegateTest implements RewriteTest {
         );
     }
 
-    /**
-     * Case 3 — Return statement: getDelegate() returned directly from a method.
-     */
     @Test
     void getdelegateInReturnStatementReplacedWithUnwrap() {
         rewriteRun(
@@ -117,10 +104,6 @@ class MigrateEntityManagerGetDelegateTest implements RewriteTest {
         );
     }
 
-    /**
-     * Case 4 — No-op: a different class that also has a getDelegate() method.
-     * The recipe must NOT touch it — MethodMatcher uses the fully-qualified receiver type.
-     */
     @Test
     void getDelegateOnNonEntityManagerIsNotChanged() {
         rewriteRun(

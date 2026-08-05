@@ -1,69 +1,40 @@
-# rewrite-jakarta-persistence
+<p align="center">
+  <a href="https://docs.openrewrite.org">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/openrewrite/rewrite/raw/main/doc/logo-oss-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="https://github.com/openrewrite/rewrite/raw/main/doc/logo-oss-light.svg">
+      <img alt="OpenRewrite Logo" src="https://github.com/openrewrite/rewrite/raw/main/doc/logo-oss-light.svg" width='600px'>
+    </picture>
+  </a>
+</p>
 
-[OpenRewrite](https://docs.openrewrite.org) recipes for migrating from Jakarta Persistence 3.2 to JPA 4.0.
+<div align="center">
+  <h1>rewrite-jakarta-persistence</h1>
+</div>
 
-## What it does
+<div align="center">
 
-Running the umbrella recipe `org.hibernate.openrewrite.MigrateJpa3To4` applies three automated migrations:
+[![ci](https://github.com/jjennnn/rewrite-jakarta-persistence/actions/workflows/ci.yml/badge.svg)](https://github.com/jjennnn/rewrite-jakarta-persistence/actions/workflows/ci.yml)
+[![Contributing Guide](https://img.shields.io/badge/Contributing-Guide-informational)](https://github.com/openrewrite/.github/blob/main/CONTRIBUTING.md)
 
-### 1. DML named queries → named statements
+</div>
 
-`@NamedQuery` and `@NamedNativeQuery` annotations whose SQL or JPQL string is a DML statement (DELETE, UPDATE, INSERT) are renamed to the new JPA 4.0 `@NamedStatement` and `@NamedNativeStatement` annotations. The `query` attribute is renamed to `statement`. SELECT queries are left unchanged.
+## What is this?
 
-```java
-// Before
-@NamedQuery(name = "Book.deleteOld", query = "delete from Book where year < 2000")
-@Entity
-class Book { ... }
+This project implements an [OpenRewrite](https://github.com/openrewrite/rewrite) module with recipes for migrating from Jakarta Persistence 3.2 to JPA 4.0 (Jakarta EE 12).
 
-// After
-@NamedStatement(name = "Book.deleteOld", statement = "delete from Book where year < 2000")
-@Entity
-class Book { ... }
-```
+## Recipes
 
-Container annotations (`@NamedQueries`, `@NamedNativeQueries`) are handled too:
-- If all entries are DML → the container wrapper is dropped and each entry becomes a standalone `@NamedStatement`.
-- If entries are mixed → DML entries are extracted as sibling annotations; SELECT entries remain inside the container.
-- If all entries are SELECT → nothing changes.
+| Recipe | Description |
+|--------|-------------|
+| `org.hibernate.openrewrite.MigrateJpa3To4` | Composite recipe — runs all three migrations below |
+| `org.hibernate.openrewrite.MigrateNamedQueryToStatement` | Renames DML `@NamedQuery`/`@NamedNativeQuery` to `@NamedStatement`/`@NamedNativeStatement` |
+| `org.hibernate.openrewrite.UpdatePersistenceXmlVersion` | Updates `persistence.xml` version and schema from 3.x to 4.0 |
+| `org.hibernate.openrewrite.MigrateEntityManagerGetDelegate` | Replaces `em.getDelegate()` with `em.unwrap(Object.class)` |
 
-### 2. `persistence.xml` version bump
+## How to use?
 
-The `version` attribute on the `<persistence>` root element is updated from `3.0` or `3.2` to `4.0`, and `xsi:schemaLocation` is updated to point at the JPA 4.0 XSD.
-
-```xml
-<!-- Before -->
-<persistence version="3.0"
-             xmlns="https://jakarta.ee/xml/ns/persistence"
-             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
-                 https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
-
-<!-- After -->
-<persistence version="4.0"
-             xmlns="https://jakarta.ee/xml/ns/persistence"
-             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
-                 https://jakarta.ee/xml/ns/persistence/persistence_4_0.xsd">
-```
-
-### 3. `EntityManager.getDelegate()` → `unwrap(Object.class)`
-
-`getDelegate()` was deprecated in JPA 4.0 in favour of the type-safe `unwrap(Class)` method. Using `Object.class` preserves the original return type.
-
-```java
-// Before
-Object delegate = em.getDelegate();
-
-// After
-Object delegate = em.unwrap(Object.class);
-```
-
----
-
-## Usage
-
-### With the OpenRewrite Gradle plugin
-
-Add to your project's `build.gradle.kts`:
+### Gradle
 
 ```kotlin
 plugins {
@@ -79,78 +50,44 @@ dependencies {
 }
 ```
 
-Then run:
-
 ```bash
 ./gradlew rewriteRun
 ```
 
-### With the OpenRewrite Maven plugin
-
-Add to your `pom.xml`:
+### Maven
 
 ```xml
-<build>
-  <plugins>
-    <plugin>
-      <groupId>org.openrewrite.maven</groupId>
-      <artifactId>rewrite-maven-plugin</artifactId>
+<plugin>
+  <groupId>org.openrewrite.maven</groupId>
+  <artifactId>rewrite-maven-plugin</artifactId>
+  <version>LATEST</version>
+  <configuration>
+    <activeRecipes>
+      <recipe>org.hibernate.openrewrite.MigrateJpa3To4</recipe>
+    </activeRecipes>
+  </configuration>
+  <dependencies>
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>rewrite-jakarta-persistence</artifactId>
       <version>LATEST</version>
-      <configuration>
-        <activeRecipes>
-          <recipe>org.hibernate.openrewrite.MigrateJpa3To4</recipe>
-        </activeRecipes>
-      </configuration>
-      <dependencies>
-        <dependency>
-          <groupId>org.hibernate.orm</groupId>
-          <artifactId>rewrite-jakarta-persistence</artifactId>
-          <version>LATEST</version>
-        </dependency>
-      </dependencies>
-    </plugin>
-  </plugins>
-</build>
+    </dependency>
+  </dependencies>
+</plugin>
 ```
-
-Then run:
 
 ```bash
 mvn rewrite:run
 ```
 
-### Run individual recipes
-
-Each recipe can also be activated independently:
-
-| Recipe class | What it does |
-|---|---|
-| `org.hibernate.openrewrite.MigrateNamedQueryToStatement` | DML `@NamedQuery` / `@NamedNativeQuery` → `@NamedStatement` / `@NamedNativeStatement` |
-| `org.hibernate.openrewrite.UpdatePersistenceXmlVersion` | `persistence.xml` version `3.x` → `4.0` |
-| `org.hibernate.openrewrite.MigrateEntityManagerGetDelegate` | `em.getDelegate()` → `em.unwrap(Object.class)` |
-
----
-
 ## Known limitations
 
 - **Dynamic query strings** — if the `query` attribute of `@NamedQuery` is a constant reference rather than an inline string literal, the recipe cannot inspect the query text and will leave the annotation unchanged.
-- **`unwrap` return type** — the replacement `unwrap(Object.class)` preserves the `Object` return type of `getDelegate()`. If the calling code immediately casts to a provider-specific type, you may want to change `Object.class` to that type for a cleaner result (e.g. `em.unwrap(org.hibernate.Session.class)`).
+- **`unwrap` return type** — `em.unwrap(Object.class)` preserves the untyped `Object` return of `getDelegate()`. If you need a provider-specific type (e.g. `Session`), update the argument manually after migration.
 
----
+## Contributing
 
-## Building from source
-
-Requires Java 17+ and internet access to resolve OpenRewrite snapshots.
-
-```bash
-git clone https://github.com/jjennnn/rewrite-jakarta-persistence.git
-cd rewrite-jakarta-persistence
-./gradlew test
-```
-
-Expected output: `22 tests completed, 0 failed`.
-
----
+We appreciate all types of contributions. See the [contributing guide](https://github.com/openrewrite/.github/blob/main/CONTRIBUTING.md) for detailed instructions on how to get started.
 
 ## License
 

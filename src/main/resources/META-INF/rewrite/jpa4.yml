@@ -2,11 +2,7 @@
 type: specs.openrewrite.org/v1beta/recipe
 name: org.hibernate.openrewrite.MigrateJpa3To4
 displayName: Migrate from JPA 3.2 to JPA 4.0
-description: >
-  Migrates Jakarta Persistence 3.2 usage to JPA 4.0.
-  Converts DML-oriented @NamedQuery to @NamedStatement,
-  @NamedNativeQuery to @NamedNativeStatement, and updates
-  persistence.xml schema references.
+description: "Migrates Jakarta Persistence 3.2 usage to JPA 4.0. Converts DML-oriented @NamedQuery to @NamedStatement, @NamedNativeQuery to @NamedNativeStatement, and updates persistence.xml schema references."
 recipeList:
   - org.hibernate.openrewrite.MigrateNamedQueryToStatement
   - org.hibernate.openrewrite.UpdatePersistenceXmlVersion

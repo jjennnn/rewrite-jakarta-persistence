@@ -30,19 +30,18 @@ public class UpdatePersistenceXmlVersion extends Recipe {
 
     @Override
     public String getDescription() {
-        return "Updates the version attribute and namespace declarations in persistence.xml from JPA 3.0/3.2 to JPA 4.0.";
+        return "Updates the version attribute and namespace declarations in persistence.xml from JPA 3.2 to JPA 4.0.";
     }
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        // Each ChangeTagAttribute visitor handles one attribute on the <persistence> element.
-        // They are chained: first visitor's output feeds into the second, and so on.
+
         TreeVisitor<?, ExecutionContext> changeVersion = new ChangeTagAttribute(
                 PERSISTENCE_TAG,
                 "version",
                 "4.0",
-                null,   // match any existing value
-                null    // not a regex
+                null,
+                null
         ).getVisitor();
 
         TreeVisitor<?, ExecutionContext> changeXmlns = new ChangeTagAttribute(

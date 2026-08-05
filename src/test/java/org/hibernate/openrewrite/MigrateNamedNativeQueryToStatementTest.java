@@ -18,10 +18,6 @@ import java.util.List;
 
 import static org.openrewrite.java.Assertions.java;
 
-/**
- * Tests for the native-query migration cases in MigrateNamedQueryToStatement:
- * standalone {@code @NamedNativeQuery} and {@code @NamedNativeQueries} containers.
- */
 class MigrateNamedNativeQueryToStatementTest implements RewriteTest {
 
     @Override
@@ -39,14 +35,6 @@ class MigrateNamedNativeQueryToStatementTest implements RewriteTest {
                         .classpath("jakarta.persistence-api"));
     }
 
-    // ------------------------------------------------------------------
-    // Standalone @NamedNativeQuery
-    // ------------------------------------------------------------------
-
-    /**
-     * Case 1 — DML {@code @NamedNativeQuery} must become {@code @NamedNativeStatement}.
-     * The {@code query} attribute is renamed to {@code statement}.
-     */
     @DocumentExample
     @Test
     void dmlNamedNativeQueryBecomesNamedNativeStatement() {
@@ -79,9 +67,6 @@ class MigrateNamedNativeQueryToStatementTest implements RewriteTest {
         );
     }
 
-    /**
-     * Case 2 — SELECT {@code @NamedNativeQuery} must NOT be changed.
-     */
     @Test
     void selectNamedNativeQueryIsNotChanged() {
         rewriteRun(
@@ -102,9 +87,6 @@ class MigrateNamedNativeQueryToStatementTest implements RewriteTest {
         );
     }
 
-    /**
-     * Case 3 — UPDATE {@code @NamedNativeQuery} must become {@code @NamedNativeStatement}.
-     */
     @Test
     void updateNamedNativeQueryBecomesNamedNativeStatement() {
         rewriteRun(
@@ -136,15 +118,6 @@ class MigrateNamedNativeQueryToStatementTest implements RewriteTest {
         );
     }
 
-    // ------------------------------------------------------------------
-    // @NamedNativeQueries({…}) container
-    // ------------------------------------------------------------------
-
-    /**
-     * Case 4a — {@code @NamedNativeQueries} container with mixed SELECT + DML entries.
-     * The DML entry is extracted as a standalone {@code @NamedNativeStatement};
-     * the SELECT entry stays inside the {@code @NamedNativeQueries} container.
-     */
     @Test
     void mixedNamedNativeQueriesContainerSplitsDmlOut() {
         rewriteRun(
@@ -185,10 +158,6 @@ class MigrateNamedNativeQueryToStatementTest implements RewriteTest {
         );
     }
 
-    /**
-     * Case 4b — {@code @NamedNativeQueries} container where ALL entries are DML.
-     * The wrapper is dropped; each entry becomes a standalone {@code @NamedNativeStatement}.
-     */
     @Test
     void allDmlNamedNativeQueriesContainerFullyReplaced() {
         rewriteRun(
@@ -225,9 +194,6 @@ class MigrateNamedNativeQueryToStatementTest implements RewriteTest {
         );
     }
 
-    /**
-     * Case 4c — {@code @NamedNativeQueries} container where ALL entries are SELECT. Nothing changes.
-     */
     @Test
     void allSelectNamedNativeQueriesContainerUnchanged() {
         rewriteRun(

@@ -15,12 +15,12 @@ import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.J;
 
 /**
- * Replaces calls to the deprecated {@code EntityManager.getDelegate()} with
+ * Replaces calls to {@code EntityManager.getDelegate()} with
  * {@code EntityManager.unwrap(Object.class)}.
  *
- * <p>{@code getDelegate()} was deprecated in JPA 4.0 in favour of the type-safe
- * {@code unwrap(Class)} method. Both return the underlying provider object; using
- * {@code Object.class} preserves the original untyped {@code Object} return type.
+ * <p>{@code getDelegate()} was deprecated in Jakarta Persistence 4.0 in favour of
+ * the type-safe {@code unwrap(Class)} method. Both return the underlying provider
+ * object; using {@code Object.class} preserves the original untyped return type.
  *
  * <pre>
  * // before
@@ -42,7 +42,7 @@ public class MigrateEntityManagerGetDelegate extends Recipe {
 
     @Override
     public String getDescription() {
-        return "Replaces the deprecated EntityManager.getDelegate() method, which was deprecated in JPA 4.0, "
+        return "Replaces EntityManager.getDelegate(), deprecated in Jakarta Persistence 4.0, "
                 + "with the equivalent EntityManager.unwrap(Object.class).";
     }
 

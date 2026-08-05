@@ -43,12 +43,8 @@ public class MigrateNamedQueryToStatement extends Recipe {
 
     @Override
     public String getDescription() {
-        return "DML-oriented @NamedQuery (delete/update/insert) and @NamedNativeQuery annotations " +
-                "are renamed to @NamedStatement and @NamedNativeStatement respectively, " +
-                "and the `query` attribute is renamed to `statement`. SELECT queries are unchanged. " +
-                "Mixed @NamedQueries/@NamedNativeQueries containers are split: DML entries become " +
-                "sibling @NamedStatement/@NamedNativeStatement annotations; the container is dropped " +
-                "if all entries were DML.";
+        return "Renames @NamedQuery and @NamedNativeQuery to @NamedStatement and @NamedNativeStatement " +
+                "when the query is a DML statement (DELETE, UPDATE, INSERT). SELECT queries are unchanged.";
     }
 
     @Override
@@ -107,7 +103,7 @@ public class MigrateNamedQueryToStatement extends Recipe {
 
                                 if (!keepInContainer.isEmpty()) {
                                     result.add(rebuildContainer(ann, keepInContainer));
-                                    namedQueryStillUsed = !isNativeContainer;
+                                    namedQueryStillUsed = namedQueryStillUsed || !isNativeContainer;
                                 } else {
                                     maybeRemoveImport(containerFqn);
                                     maybeRemoveImport(entryFqn);
@@ -138,32 +134,11 @@ public class MigrateNamedQueryToStatement extends Recipe {
                             maybeAddImport(NAMED_QUERY_FQN);
                         }
 
-                        // Every class-level annotation after the first gets a bare "\n" prefix
-                        // (no extra indentation — these sit at column 0). The first keeps whatever
-                        // prefix preceded the original first annotation.
                         Space firstPrefix = cd.getLeadingAnnotations().get(0).getPrefix();
                         List<J.Annotation> normalized = ListUtils.map(result, (i, a) ->
                                 i == 0 ? a.withPrefix(firstPrefix) : a.withPrefix(Space.build("\n", Collections.emptyList())));
                         return cd.withLeadingAnnotations(normalized);
                     }
-
-                    @Override
-                    public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
-                        J.Annotation a = super.visitAnnotation(annotation, ctx);
-                        String fqn = fqnOf(a);
-                        boolean isNamedQuery       = NAMED_QUERY_FQN.equals(fqn);
-                        boolean isNamedNativeQuery = NAMED_NATIVE_QUERY_FQN.equals(fqn);
-                        if ((!isNamedQuery && !isNamedNativeQuery) || !isDml(a)) {
-                            return a;
-                        }
-                        String targetFqn = isNamedQuery ? NAMED_STATEMENT_FQN : NAMED_NATIVE_STATEMENT_FQN;
-                        String sourceFqn = isNamedQuery ? NAMED_QUERY_FQN : NAMED_NATIVE_QUERY_FQN;
-                        return renameQueryAttribute(renameAnnotationType(a, sourceFqn, targetFqn));
-                    }
-
-                    // ------------------------------------------------------------------
-                    // Helpers
-                    // ------------------------------------------------------------------
 
                     private String fqnOf(J.Annotation a) {
                         return a.getType() == null ? null : a.getType().toString();
@@ -240,36 +215,20 @@ public class MigrateNamedQueryToStatement extends Recipe {
                         }));
                     }
 
-                    /**
-                     * Filters a @NamedQueries container down to the kept (SELECT) entries.
-                     *
-                     * IMPORTANT: this manually manipulates JContainer/JRightPadded rather than
-                     * calling J.NewArray#withInitializer(List<Expression>), because the simpler
-                     * API synthesizes new padding and loses the original indentation and the
-                     * trailing-newline-before-"}" spacing — producing glued-together output like
-                     * `query = "...")})`.
-                     */
                     private J.Annotation rebuildContainer(J.Annotation original, List<J.Annotation> keepEntries) {
                         J.NewArray newArray = (J.NewArray) original.getArguments().get(0);
                         JContainer<Expression> container = newArray.getPadding().getInitializer();
                         List<JRightPadded<Expression>> originalElements = container.getPadding().getElements();
 
-                        // Capture the indentation the entries originally used inside this
-                        // container (e.g. "\n    "), and force it back onto every kept entry.
                         Space entryIndent = originalElements.isEmpty()
                                 ? Space.build("\n    ", Collections.emptyList())
                                 : originalElements.get(0).getElement().getPrefix();
 
-                        // ListUtils.map returns null to drop an element, so this filters out
-                        // removed (DML) entries and re-indents the survivors in one pass.
                         List<JRightPadded<Expression>> filtered = ListUtils.map(originalElements, rp ->
                                 (rp.getElement() instanceof J.Annotation a && keepEntries.contains(a))
                                         ? rp.withElement(rp.getElement().withPrefix(entryIndent))
                                         : null);
 
-                        // Force the last remaining entry's trailing space to a newline, so the
-                        // closing "}" prints on its own line regardless of what trailing space
-                        // the (now-removed) final original entry had.
                         List<JRightPadded<Expression>> newPadded = ListUtils.mapLast(filtered,
                                                                                      last -> last.withAfter(Space.build("\n", Collections.emptyList())));
 
