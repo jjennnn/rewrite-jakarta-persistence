@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "org.hibernate.orm"
-description = "OpenRewrite recipes for migrating from JPA 3.2 to JPA 4.0."
+description = "OpenRewrite recipes for Jakarta Persistence migrations."
 
 recipeDependencies {
     parserClasspath("jakarta.persistence:jakarta.persistence-api:3.2.0")

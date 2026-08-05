@@ -1,1 +1,1 @@
-rootProject.name = "rewrite-hibernate-jpa4"
+rootProject.name = "rewrite-jakarta-persistence"

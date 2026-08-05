@@ -1,4 +1,4 @@
-# rewrite-hibernate-jpa4
+# rewrite-jakarta-persistence
 
 [OpenRewrite](https://docs.openrewrite.org) recipes for migrating from Jakarta Persistence 3.2 to JPA 4.0.
 
@@ -75,7 +75,7 @@ rewrite {
 }
 
 dependencies {
-    rewrite("org.hibernate.orm:rewrite-hibernate-jpa4:latest.release")
+    rewrite("org.hibernate.orm:rewrite-jakarta-persistence:latest.release")
 }
 ```
 
@@ -104,7 +104,7 @@ Add to your `pom.xml`:
       <dependencies>
         <dependency>
           <groupId>org.hibernate.orm</groupId>
-          <artifactId>rewrite-hibernate-jpa4</artifactId>
+          <artifactId>rewrite-jakarta-persistence</artifactId>
           <version>LATEST</version>
         </dependency>
       </dependencies>
@@ -143,8 +143,8 @@ Each recipe can also be activated independently:
 Requires Java 17+ and internet access to resolve OpenRewrite snapshots.
 
 ```bash
-git clone https://github.com/hibernate/rewrite-hibernate-jpa4.git
-cd rewrite-hibernate-jpa4
+git clone https://github.com/jjennnn/rewrite-jakarta-persistence.git
+cd rewrite-jakarta-persistence
 ./gradlew test
 ```
 
